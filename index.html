@@ -466,7 +466,7 @@ const L = {
   recOf: ["MRP record of", "Catatan MRP untuk"], notInRun: ["Item {n} was not in run {r}. Run MRP again.", "Barang {n} belum ada di perhitungan {r}. Hitung MRP lagi."],
   recInfo: ["{n} {d}: {t}, lead time {lt} {ws}, {r}, on hand {oh}, safety stock {ss}, level {llc}", "{n} {d}: {t}, lama datang {lt} minggu, {r}, stok {oh}, stok pengaman {ss}, level {llc}"],
   r_gross: ["Gross requirements", "Kebutuhan kotor"], r_sr: ["Scheduled receipts", "Pesanan yang akan datang"], r_poh: ["Projected on hand", "Perkiraan stok"], r_net: ["Net requirements", "Kekurangan bersih"], r_por: ["Planned order receipts", "Rencana barang masuk"], r_porl: ["Planned order releases", "Rencana pesan / mulai buat"],
-  e_mpsDraft: ["MRP cannot run: the guitar plan still has {n} {x} that are not approved. Approve the plan first.", "MRP belum bisa dihitung: rencana gitar masih punya {n} minggu yang belum disetujui. Setujui rencananya dulu."],
+  e_mpsDraft: ["MRP cannot run: the guitar plan still has {n} {x} not approved. Approve the plan first.", "MRP belum bisa dihitung: rencana gitar masih punya {n} minggu yang belum disetujui. Setujui rencananya dulu."],
   e_mpsEmpty: ["MRP cannot run: there is no guitar planned in the next {h} weeks.", "MRP belum bisa dihitung: belum ada gitar yang direncanakan untuk {h} minggu ke depan."],
   ok_run: ["{r} finished: {p} planned orders and {e} warnings were created.", "{r} selesai: {p} rencana pesanan dan {e} peringatan dibuat."],
   t_Expedite: ["Planned order of {q} for week {w} ({d}) should have been released in week {rw} (lead time {lt} {ws}). Release now and expedite.", "Pesanan {q} untuk minggu {w} ({d}) seharusnya sudah dipesan di minggu {rw} (lama datang {lt} minggu). Pesan sekarang dan minta dipercepat."],
@@ -1051,7 +1051,7 @@ function kindOf(no) { const i = item(no); if (!i) return "part"; if (i.itemType 
 function runMRP() {
   const inH = (m) => { const w = weekIdx(m.weekStart); return w >= 1 && w <= H; };
   const draft = db.mpsEntries.filter(m => inH(m) && m.qty > 0 && m.status !== "Approved" && item(m.itemNo));
-  if (draft.length) return { ok: false, error: t("e_mpsDraft", { n: draft.length, x: pl(draft.length, "week", "weeks") }) };
+  if (draft.length) return { ok: false, error: t("e_mpsDraft", { n: draft.length, x: pl(draft.length, "week that is", "weeks that are") }) };
   if (!db.mpsEntries.some(m => inH(m) && m.qty > 0 && item(m.itemNo))) return { ok: false, error: t("e_mpsEmpty", { h: H }) };
   const llc = lowLevelCodes();
   const order = db.items.slice().sort((a, b) => llc[a.itemNo] - llc[b.itemNo] || db.items.indexOf(a) - db.items.indexOf(b));
